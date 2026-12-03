@@ -9,7 +9,8 @@ services:
       - ./observability/grafana/data:/var/lib/grafana
     ports:
       - "3000:3000"
-    networks: [assist]
+    networks: 
+      - assist
     
   prometheus:
     image: prom/prometheus:latest

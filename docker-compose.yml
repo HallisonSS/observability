@@ -12,67 +12,49 @@ services:
     networks: [assist]
     
   prometheus:
-    image: prom/prometheus:v2.54.1
-    volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    image: prom/prometheus:latest
+    restart: unless-stopped
     ports:
-      - "9091:9090"
-    networks: [assist]
+      - "9091:9090"   # host:container
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   loki:
-    user: "0"
-    image: grafana/loki:2.9.6
-    command: -config.file=/etc/loki/config.yaml
-    volumes:
-      - ./loki/config.yaml:/etc/loki/config.yaml
-      - ./loki/data_loki:/loki
+    image: grafana/loki:3.0.0
+    restart: unless-stopped
     ports:
       - "3100:3100"
-    networks: [assist]
+    volumes:
+      - ./loki:/etc/loki:ro
+      - loki-data:/loki
+    command: -config.file=/etc/loki/config.yaml
+
+#  promtail:
+#    image: grafana/promtail:3.0.0
+#    restart: unless-stopped
+#    volumes:
+#      - ./promtail:/etc/promtail:ro
+#      - /var/log:/var/log:ro
+#    command: -config.file=/etc/promtail/config.yaml
+#    depends_on:
+#      - loki
 
   alertmanager:
-    image: prom/alertmanager:v0.27.0
-    volumes:
-      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    image: prom/alertmanager:latest
+    restart: unless-stopped
     ports:
       - "9093:9093"
-  
-    networks: [assist]
-    
-  alloy:
-    image: grafana/alloy:v1.5.1
-    container_name: agent-alloy
-    command:
-      - run
-      - /etc/alloy/config.alloy
-      - --storage.path=/var/lib/alloy/data
-      - --server.http.listen-addr=127.0.0.1:12345   # IP wg0 deste host
     volumes:
-      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
-      - alloy_data:/var/lib/alloy/data
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /var/log/journal:/var/log/journal:ro
-      - /run/log/journal:/run/log/journal:ro
-      - /etc/machine-id:/etc/machine-id:ro
-    restart: unless-stopped
-
-  node_exporter:
-    image: prom/node-exporter:v1.8.2
-    container_name: agent-node-exporter
-    pid: host
-    network_mode: host
-    command:
-      - --web.listen-address=127.0.0.1:9100
-      - --path.rootfs=/host
-    volumes:
-      - /:/host:ro,rslave
-    restart: unless-stopped    
-   
-networks:
-  assist:
+      - ./alertmanager:/etc/alertmanager:ro
 
 volumes:
+  prometheus-data:
+  loki-data:
+  grafana-data:
   alloy_data:
-  data:
-  data_loki:

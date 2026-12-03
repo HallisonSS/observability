@@ -54,6 +54,9 @@ services:
     volumes:
       - ./alertmanager:/etc/alertmanager:ro
 
+networks:
+  assist:
+
 volumes:
   prometheus-data:
   loki-data:

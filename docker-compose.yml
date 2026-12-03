@@ -24,8 +24,8 @@ services:
     image: grafana/loki:2.9.6
     command: -config.file=/etc/loki/config.yaml
     volumes:
-      - ./observation/loki/config.yaml:/etc/loki/config.yaml
-      - ./observability/loki/data_loki:/loki
+      - /loki/config.yaml:/etc/loki/config.yaml
+      - /loki/data_loki:/loki
     ports:
       - "3100:3100"
     networks: [assist]

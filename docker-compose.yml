@@ -17,7 +17,7 @@ services:
       - /prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - /prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports:
-      - "9090:9090"
+      - "9091:9091"
     networks: [assist]
 
   loki:

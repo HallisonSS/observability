@@ -33,7 +33,7 @@ services:
     volumes:
       - ./loki:/etc/loki:ro
       - loki-data:/loki
-    command: -config.file=/etc/loki/config.yaml
+    command: -config.file=/etc/loki/config.yml
 
 #  promtail:
 #    image: grafana/promtail:3.0.0

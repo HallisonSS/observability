@@ -15,7 +15,7 @@ services:
     image: prom/prometheus:v2.54.1
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./observation/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports:
       - "9090:9090"
     networks: [assist]
@@ -24,7 +24,7 @@ services:
     image: grafana/loki:2.9.6
     command: -config.file=/etc/loki/config.yaml
     volumes:
-      - ./observability/loki/config.yaml:/etc/loki/config.yaml
+      - ./observation/loki/config.yaml:/etc/loki/config.yaml
       - ./observability/loki/data_loki:/loki
     ports:
       - "3100:3100"
@@ -33,7 +33,7 @@ services:
   alertmanager:
     image: prom/alertmanager:v0.27.0
     volumes:
-      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./observation/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     ports:
       - "9093:9093"
   

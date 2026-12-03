@@ -25,7 +25,7 @@ services:
     command: -config.file=/etc/loki/config.yaml
     volumes:
       - ./observability/loki/config.yaml:/etc/loki/config.yaml
-      - ./observability/loki/data:/loki
+      - ./observability/loki/data_loki:/loki
     ports:
       - "3100:3100"
     networks: [assist]
@@ -40,20 +40,14 @@ services:
       - agent-api
     networks: [assist]
     
-  node_exporter:
-    image: prom/node-exporter:v1.8.2
-    pid: host
-    network_mode: "host"
-    command:
-      - --collector.systemd
-      - --no-collector.hwmon
-
   alloy:
-    image: grafana/alloy:v1.5.1   # fixe uma versão recente estável
+    image: grafana/alloy:v1.5.1
+    container_name: agent-alloy
     command:
       - run
       - /etc/alloy/config.alloy
       - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=10.8.0.x:12345   # IP wg0 deste host
     volumes:
       - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
       - alloy_data:/var/lib/alloy/data
@@ -61,7 +55,24 @@ services:
       - /var/log/journal:/var/log/journal:ro
       - /run/log/journal:/run/log/journal:ro
       - /etc/machine-id:/etc/machine-id:ro
+    restart: unless-stopped
+
+  node_exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: agent-node-exporter
+    pid: host
+    network_mode: host
+    command:
+      - --web.listen-address=10.8.0.X:9100
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro,rslave
     restart: unless-stopped    
    
 networks:
   assist:
+
+volumes:
+  alloy_data:
+  data:
+  data_loki:

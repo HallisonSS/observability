@@ -39,16 +39,29 @@ services:
     depends_on:  
       - agent-api
     networks: [assist]
-
-  promtail:
-    image: grafana/promtail:2.9.6
-    command: -config.file=/etc/promtail/config.yaml
-    volumes:
-      - ./observability/promtail/config.yaml:/etc/promtail/config.yaml
-      - /var/log:/var/log:ro
-    depends_on: 
-      - loki
-    networks: [assist]
     
+  node_exporter:
+    image: prom/node-exporter:v1.8.2
+    pid: host
+    network_mode: "host"
+    command:
+      - --collector.systemd
+      - --no-collector.hwmon
+
+  alloy:
+    image: grafana/alloy:v1.5.1   # fixe uma versão recente estável
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+    restart: unless-stopped    
+   
 networks:
   assist:

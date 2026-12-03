@@ -14,8 +14,8 @@ services:
   prometheus:
     image: prom/prometheus:v2.54.1
     volumes:
-      - /prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - /prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports:
       - "9091:9091"
     networks: [assist]
@@ -25,8 +25,8 @@ services:
     image: grafana/loki:2.9.6
     command: -config.file=/etc/loki/config.yaml
     volumes:
-      - /loki/config.yaml:/etc/loki/config.yaml
-      - /loki/data_loki:/loki
+      - ./loki/config.yaml:/etc/loki/config.yaml
+      - ./loki/data_loki:/loki
     ports:
       - "3100:3100"
     networks: [assist]
@@ -34,7 +34,7 @@ services:
   alertmanager:
     image: prom/alertmanager:v0.27.0
     volumes:
-      - ./observation/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     ports:
       - "9093:9093"
   
@@ -47,7 +47,7 @@ services:
       - run
       - /etc/alloy/config.alloy
       - --storage.path=/var/lib/alloy/data
-      - --server.http.listen-addr=10.8.0.x:12345   # IP wg0 deste host
+      - --server.http.listen-addr=127.0.0.1:12345   # IP wg0 deste host
     volumes:
       - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
       - alloy_data:/var/lib/alloy/data
@@ -63,7 +63,7 @@ services:
     pid: host
     network_mode: host
     command:
-      - --web.listen-address=10.8.0.X:9100
+      - --web.listen-address=127.0.0.1:9100
       - --path.rootfs=/host
     volumes:
       - /:/host:ro,rslave

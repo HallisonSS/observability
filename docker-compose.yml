@@ -46,6 +46,21 @@ services:
 #    depends_on:
 #      - loki
 
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks: 
+      - assist
+    restart: unless-stopped
+
   alertmanager:
     image: prom/alertmanager:latest
     restart: unless-stopped

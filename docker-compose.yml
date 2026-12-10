@@ -7,7 +7,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?rode ./setup.sh para gerar o .env}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
-      - ./grafana/data:/var/lib/grafana
+      - ./grafana-data:/var/lib/grafana
     ports:
       - "3000:3000"
 
@@ -28,6 +28,23 @@ services:
       - loki-data:/loki
     ports:
       - "127.0.0.1:3100:3100"
+    restart: unless-stopped
+
+   alloy:
+    image: grafana/alloy:v1.5.1
+    container_name: agent-alloy
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=10.8.0.7:12345   # IP wg0 deste host
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy-data:/var/lib/alloy/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /run/log/journal:/run/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
     restart: unless-stopped
 
   node-exporter:
@@ -70,20 +87,20 @@ services:
     ports:
       - "127.0.0.1:9093:9093"
 
-  promtail:
-    image: grafana/promtail:2.9.6
-    command: -config.file=/etc/promtail/config.yaml
-    volumes:
-      - ./observability/promtail/config.yaml:/etc/promtail/config.yaml:ro
-      - /var/log:/var/log:ro
+#  promtail:
+#    image: grafana/promtail:2.9.6
+#    command: -config.file=/etc/promtail/config.yaml
+#    volumes:
+#      - ./observability/promtail/config.yaml:/etc/promtail/config.yaml:ro
+#      - /var/log:/var/log:ro
 #      - promtail-positions:/positions
-   
-    restart: unless-stopped
+#    restart: unless-stopped
 
 volumes:
   loki-data:
   prometheus-data:
+  grafana-data:
+  alloy-data:
 
 networks:
   assist:
-    driver: bridge

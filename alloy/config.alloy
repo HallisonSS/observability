@@ -1,6 +1,6 @@
 loki.write "default" {
   endpoint {
-    url = "http://127.0.0.1:3100/loki/api/v1/push"
+    url = "http://loki:3100/loki/api/v1/push"
   }
   external_labels = { host = constants.hostname }
 }

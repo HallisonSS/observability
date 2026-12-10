@@ -63,7 +63,7 @@ services:
     restart: unless-stopped
 
   alertmanager:
-    image: prom/alertmanager:latest
+    image: prom/alertmanager:v0.27.0
     restart: unless-stopped
     ports:
       - "9093:9093"
@@ -79,13 +79,6 @@ services:
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
-
-  alertmanager:
-    image: prom/alertmanager:v0.27.0
-    volumes:
-      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
-    ports:
-      - "127.0.0.1:9093:9093"
 
 #  promtail:
 #    image: grafana/promtail:2.9.6
